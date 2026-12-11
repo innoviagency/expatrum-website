@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, useLocation } from "@/lib/site-navigation";
-import { Menu, X, ChevronDown, Sparkles } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
 import type { Language } from "../context/LanguageContext";
 import svgPaths from "../../imports/svg-bwyjzvc88u";
@@ -116,7 +116,6 @@ function AvdLink({ active, onClick }: { active: boolean; onClick?: () => void })
       aria-current={active ? "page" : undefined}
       className="avd-nav-highlight inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 text-sm font-bold text-[#a2ffed] hover:text-white aria-[current=page]:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-event-mint"
     >
-      <Sparkles size={15} className="shrink-0 text-event-mint" aria-hidden />
       AVD 2027
     </Link>
   );
