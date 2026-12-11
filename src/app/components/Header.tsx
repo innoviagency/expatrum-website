@@ -1,6 +1,6 @@
 import { useState, useRef, useEffect } from "react";
-import { Link, useLocation } from "react-router";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Link, useLocation } from "@/lib/site-navigation";
+import { Menu, X, ChevronDown, Sparkles } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
 import type { Language } from "../context/LanguageContext";
 import svgPaths from "../../imports/svg-bwyjzvc88u";
@@ -108,6 +108,20 @@ interface HeaderProps {
   onOpenContact: () => void;
 }
 
+function AvdLink({ active, onClick }: { active: boolean; onClick?: () => void }) {
+  return (
+    <Link
+      to="/avd-2027"
+      onClick={onClick}
+      aria-current={active ? "page" : undefined}
+      className="avd-nav-highlight inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-transparent px-3 text-sm font-bold text-[#a2ffed] hover:text-white aria-[current=page]:text-white focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-event-mint"
+    >
+      <Sparkles size={15} className="shrink-0 text-event-mint" aria-hidden />
+      AVD 2027
+    </Link>
+  );
+}
+
 export function Header({ onOpenContact }: HeaderProps) {
   const { lang, setLang, t } = useLang();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -196,12 +210,12 @@ export function Header({ onOpenContact }: HeaderProps) {
           </Link>
 
           {/* Desktop Nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="px-4 py-2 rounded-md transition-colors text-sm"
+                className="whitespace-nowrap px-2 py-2 rounded-md transition-colors text-sm xl:px-4"
                 style={{
                   color: isActive(link.to) ? "#00D4AA" : "rgba(255,255,255,0.8)",
                   backgroundColor: isActive(link.to) ? "rgba(0,212,170,0.1)" : "transparent",
@@ -212,10 +226,11 @@ export function Header({ onOpenContact }: HeaderProps) {
                 {link.label}
               </Link>
             ))}
+            <AvdLink active={location.pathname === "/avd-2027"} />
           </nav>
 
           {/* Right side */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3">
             <LangDropdown />
             <button
               onClick={onOpenContact}
@@ -240,21 +255,26 @@ export function Header({ onOpenContact }: HeaderProps) {
           </div>
 
           {/* Mobile Menu Button */}
-          <button
-            className="md:hidden text-white p-2"
-            onClick={() => setMobileOpen((o) => !o)}
-            aria-label="Toggle menu"
-          >
-            <div style={{ transition: "transform 0.25s ease", transform: mobileOpen ? "rotate(90deg)" : "rotate(0deg)" }}>
-              {mobileOpen ? <X size={22} /> : <Menu size={22} />}
-            </div>
-          </button>
+          <div className="flex shrink-0 items-center gap-1 lg:hidden">
+            <AvdLink active={location.pathname === "/avd-2027"} onClick={() => setMobileOpen(false)} />
+            <button
+              className="grid size-11 place-items-center rounded-lg text-white focus-visible:outline-2 focus-visible:outline-event-mint"
+              onClick={() => setMobileOpen((o) => !o)}
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+              aria-controls="mobile-site-nav"
+            >
+              <div className={`motion-safe:transition-transform ${mobileOpen ? "rotate-90" : ""}`}>
+                {mobileOpen ? <X size={22} /> : <Menu size={22} />}
+              </div>
+            </button>
+          </div>
         </div>
       </div>
 
       {/* Backdrop blur overlay */}
       <div
-        className="md:hidden fixed inset-0 top-16 z-[-1]"
+        className="lg:hidden fixed inset-0 top-16 z-[-1]"
         style={{
           backdropFilter: mobileOpen ? "blur(6px)" : "blur(0px)",
           WebkitBackdropFilter: mobileOpen ? "blur(6px)" : "blur(0px)",
@@ -268,7 +288,9 @@ export function Header({ onOpenContact }: HeaderProps) {
 
       {/* Mobile Menu — always rendered, height-transitioned */}
       <div
-        className="md:hidden overflow-hidden"
+        id="mobile-site-nav"
+        inert={!mobileOpen}
+        className="lg:hidden overflow-hidden"
         style={{
           maxHeight: mobileOpen ? "480px" : "0px",
           opacity: mobileOpen ? 1 : 0,

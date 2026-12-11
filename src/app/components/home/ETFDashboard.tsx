@@ -10,75 +10,13 @@ import {
 } from "recharts";
 import { useLang } from "../../context/LanguageContext";
 
-const etfs = [
-  {
-    name: "MSCI World ETF",
-    ticker: "IE00B4L5Y983",
-    issuer: "iShares",
-    risk: "Medium",
-    riskScore: 3,
-    return5y: "+82.4%",
-    ter: "0.20%",
-    bestFor: "Long-term growth",
-    level: "beginner",
-    color: "#00D4AA",
-    data: [60, 65, 72, 68, 74, 80, 76, 82, 85, 90, 88, 95],
-  },
-  {
-    name: "S&P 500 ETF",
-    ticker: "IE00B3XXRP09",
-    issuer: "Vanguard",
-    risk: "Medium",
-    riskScore: 3,
-    return5y: "+98.7%",
-    ter: "0.07%",
-    bestFor: "Beginners, US focus",
-    level: "beginner",
-    color: "#60A5FA",
-    data: [55, 60, 70, 65, 78, 85, 80, 90, 88, 95, 93, 100],
-  },
-  {
-    name: "Emerging Markets ETF",
-    ticker: "IE00B4L5YC18",
-    issuer: "iShares",
-    risk: "High",
-    riskScore: 4,
-    return5y: "+31.2%",
-    ter: "0.18%",
-    bestFor: "Diversification, higher risk",
-    level: "advanced",
-    color: "#A78BFA",
-    data: [70, 65, 75, 60, 80, 72, 85, 78, 82, 75, 88, 80],
-  },
-  {
-    name: "MSCI Europe ETF",
-    ticker: "IE00B4K48X80",
-    issuer: "iShares",
-    risk: "Medium-Low",
-    riskScore: 2,
-    return5y: "+47.5%",
-    ter: "0.12%",
-    bestFor: "Conservative, EU focus",
-    level: "beginner",
-    color: "#34D399",
-    data: [65, 68, 72, 70, 74, 76, 78, 80, 82, 80, 84, 86],
-  },
-  {
-    name: "Global Clean Energy ETF",
-    ticker: "IE00B1XNHC34",
-    issuer: "iShares",
-    risk: "High",
-    riskScore: 5,
-    return5y: "+18.9%",
-    ter: "0.65%",
-    bestFor: "Thematic investing, ESG",
-    level: "advanced",
-    color: "#F59E0B",
-    data: [90, 85, 70, 65, 80, 72, 60, 75, 82, 68, 78, 72],
-  },
+const ETF_STATIC = [
+  { name: "MSCI World ETF",        ticker: "IE00B4L5Y983", issuer: "iShares",  riskScore: 3, return5y: "+82.4%", ter: "0.20%", riskKey: "etf.riskMedium",    bestForKey: "etf.bestFor1", level: "beginner", color: "#00D4AA", data: [60, 65, 72, 68, 74, 80, 76, 82, 85, 90, 88, 95] },
+  { name: "S&P 500 ETF",           ticker: "IE00B3XXRP09", issuer: "Vanguard", riskScore: 3, return5y: "+98.7%", ter: "0.07%", riskKey: "etf.riskMedium",    bestForKey: "etf.bestFor2", level: "beginner", color: "#60A5FA", data: [55, 60, 70, 65, 78, 85, 80, 90, 88, 95, 93, 100] },
+  { name: "Emerging Markets ETF",  ticker: "IE00B4L5YC18", issuer: "iShares",  riskScore: 4, return5y: "+31.2%", ter: "0.18%", riskKey: "etf.riskHigh",      bestForKey: "etf.bestFor3", level: "advanced", color: "#A78BFA", data: [70, 65, 75, 60, 80, 72, 85, 78, 82, 75, 88, 80] },
+  { name: "MSCI Europe ETF",       ticker: "IE00B4K48X80", issuer: "iShares",  riskScore: 2, return5y: "+47.5%", ter: "0.12%", riskKey: "etf.riskMediumLow", bestForKey: "etf.bestFor4", level: "beginner", color: "#34D399", data: [65, 68, 72, 70, 74, 76, 78, 80, 82, 80, 84, 86] },
+  { name: "Global Clean Energy ETF", ticker: "IE00B1XNHC34", issuer: "iShares", riskScore: 5, return5y: "+18.9%", ter: "0.65%", riskKey: "etf.riskHigh",    bestForKey: "etf.bestFor5", level: "advanced", color: "#F59E0B", data: [90, 85, 70, 65, 80, 72, 60, 75, 82, 68, 78, 72] },
 ];
-
-const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function getRiskDots(score: number, color: string) {
   return (
@@ -97,7 +35,16 @@ function getRiskDots(score: number, color: string) {
 export function ETFDashboard() {
   const { t } = useLang();
   const [view, setView] = useState<"beginner" | "advanced">("beginner");
-  const [selectedETF, setSelectedETF] = useState(etfs[0]);
+  const [selectedIdx, setSelectedIdx] = useState(0);
+
+  const etfs = ETF_STATIC.map((e) => ({
+    ...e,
+    risk: t(e.riskKey as Parameters<typeof t>[0]),
+    bestFor: t(e.bestForKey as Parameters<typeof t>[0]),
+  }));
+
+  const months = t("etf.months").split(",");
+  const selectedETF = etfs[selectedIdx];
 
   const filtered = etfs.filter((e) =>
     view === "beginner" ? e.level === "beginner" : true
@@ -189,11 +136,11 @@ export function ETFDashboard() {
 
               {/* Rows */}
               {filtered.map((etf) => {
-                const isSelected = etf.name === selectedETF.name;
+                const isSelected = etf.ticker === selectedETF.ticker;
                 return (
                   <button
-                    key={etf.name}
-                    onClick={() => setSelectedETF(etf)}
+                    key={etf.ticker}
+                    onClick={() => setSelectedIdx(etfs.findIndex((e) => e.ticker === etf.ticker))}
                     className="w-full grid grid-cols-5 items-center px-5 py-4 text-left transition-all"
                     style={{
                       backgroundColor: isSelected

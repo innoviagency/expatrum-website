@@ -10,7 +10,7 @@ import {
   Plane,
   PiggyBank,
 } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@/lib/site-navigation";
 import { useLang } from "../context/LanguageContext";
 
 const stepColors: Record<number, string> = {

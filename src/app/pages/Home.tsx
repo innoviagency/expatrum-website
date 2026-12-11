@@ -6,9 +6,110 @@ import { CaseStudy } from "../components/home/CaseStudy";
 import { ETFDashboard } from "../components/home/ETFDashboard";
 import { TrustBar } from "../components/home/TrustBar";
 import { ContactForm } from "../components/ContactForm";
-import { Link } from "react-router";
-import { ArrowRight } from "lucide-react";
+import { Link } from "@/lib/site-navigation";
+import { ArrowRight, ChevronDown, HelpCircle } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
+
+function FAQ() {
+  const { t } = useLang();
+  const [openIdx, setOpenIdx] = useState<number | null>(null);
+
+  const items = [
+    { q: t("faq.q1"), a: t("faq.a1") },
+    { q: t("faq.q2"), a: t("faq.a2") },
+    { q: t("faq.q3"), a: t("faq.a3") },
+    { q: t("faq.q4"), a: t("faq.a4") },
+  ];
+
+  return (
+    <section className="py-24" style={{ backgroundColor: "#F5F8FF" }}>
+      <div className="max-w-3xl mx-auto px-4 sm:px-6">
+        {/* Header */}
+        <div className="text-center mb-14">
+          <div
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-5"
+            style={{ backgroundColor: "rgba(0,212,170,0.1)", border: "1px solid rgba(0,212,170,0.3)" }}
+          >
+            <HelpCircle size={13} style={{ color: "#00D4AA" }} />
+            <span className="text-xs" style={{ color: "#00D4AA", fontWeight: 600 }}>
+              {t("faq.badge")}
+            </span>
+          </div>
+          <h2
+            style={{
+              color: "#0B1F3A",
+              fontSize: "clamp(1.8rem, 3.5vw, 2.4rem)",
+              fontWeight: 800,
+              lineHeight: 1.2,
+            }}
+          >
+            {t("faq.title")}
+          </h2>
+        </div>
+
+        {/* Accordion */}
+        <div className="flex flex-col gap-3">
+          {items.map((item, idx) => {
+            const isOpen = openIdx === idx;
+            return (
+              <div
+                key={idx}
+                className="rounded-2xl overflow-hidden transition-all"
+                style={{
+                  backgroundColor: "#fff",
+                  border: isOpen ? "1px solid rgba(0,212,170,0.4)" : "1px solid rgba(0,0,0,0.07)",
+                  boxShadow: isOpen ? "0 4px 24px rgba(0,212,170,0.08)" : "0 1px 4px rgba(0,0,0,0.04)",
+                }}
+              >
+                <button
+                  className="w-full flex items-center justify-between px-6 py-5 text-left"
+                  onClick={() => setOpenIdx(isOpen ? null : idx)}
+                >
+                  <span
+                    style={{
+                      color: "#0B1F3A",
+                      fontWeight: 700,
+                      fontSize: "1rem",
+                      lineHeight: 1.4,
+                    }}
+                  >
+                    {item.q}
+                  </span>
+                  <span
+                    className="flex-shrink-0 ml-4 w-7 h-7 rounded-full flex items-center justify-center transition-all"
+                    style={{
+                      backgroundColor: isOpen ? "#00D4AA" : "rgba(0,0,0,0.05)",
+                      transform: isOpen ? "rotate(180deg)" : "rotate(0deg)",
+                    }}
+                  >
+                    <ChevronDown
+                      size={15}
+                      style={{ color: isOpen ? "#fff" : "#64748B" }}
+                    />
+                  </span>
+                </button>
+                {isOpen && (
+                  <div
+                    className="px-6 pb-5"
+                    style={{
+                      color: "#64748B",
+                      fontSize: "0.97rem",
+                      lineHeight: 1.7,
+                      borderTop: "1px solid rgba(0,212,170,0.15)",
+                      paddingTop: "1rem",
+                    }}
+                  >
+                    {item.a}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
 
 export function Home() {
   const [isContactFormOpen, setIsContactFormOpen] = useState(false);
@@ -22,6 +123,7 @@ export function Home() {
       <CaseStudy />
       <ETFDashboard />
       <TrustBar />
+      <FAQ />
       {/* Final CTA Section */}
       <section
         className="py-24 relative overflow-hidden"

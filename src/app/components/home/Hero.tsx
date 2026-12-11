@@ -1,5 +1,5 @@
 import { ArrowRight, Shield, TrendingUp, Globe } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@/lib/site-navigation";
 import { useState } from "react";
 import { useLang } from "../../context/LanguageContext";
 import { ContactForm } from "../ContactForm";
@@ -8,7 +8,7 @@ const BERLIN_IMG =
   "https://images.unsplash.com/photo-1773399557375-17cae316f68b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxHZXJtYW55JTIwQmVybGluJTIwY2l0eSUyMHNreWxpbmUlMjBtb2Rlcm58ZW58MXx8fHwxNzc2NjAzNDE0fDA&ixlib=rb-4.1.0&q=80&w=1080";
 
 export function Hero() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
   const [isContactFormOpen, setIsContactFormOpen] = useState(false);
 
   return (
@@ -50,9 +50,7 @@ export function Hero() {
             {/* Badge */}
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-8" style={{ backgroundColor: "rgba(0,212,170,0.1)", border: "1px solid rgba(0,212,170,0.25)" }}>
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: "#00D4AA" }} />
-              <span className="text-xs" style={{ color: "#00D4AA", fontWeight: 600 }}>
-                English-Speaking Expats in Germany
-              </span>
+              <span className="text-xs" style={{ color: "#00D4AA", fontWeight: 600 }}>{t("hero.badge")}</span>
             </div>
 
             <h1
@@ -61,11 +59,23 @@ export function Hero() {
                 color: "#fff",
                 fontSize: "40px",
                 fontWeight: 800,
-                lineHeight: 1.15,
+                lineHeight: 1.5,
                 letterSpacing: "-0.02em",
+                borderStyle: "none",
+                borderColor: "rgba(0, 0, 0, 0)",
               }}
             >
-              {t("hero.headline")}
+              {lang === "ar" ? (
+                <>
+                  حياتك المالية في ألمانيا
+                  <br />
+                  بكل يُسر وسهولة
+                </>
+              ) : lang === "en" ? (
+                "Your Financial Life in Germany, Simplified"
+              ) : (
+                t("hero.headline")
+              )}
             </h1>
 
             <p
@@ -100,7 +110,10 @@ export function Hero() {
                 }}
               >
                 {t("hero.cta")}
-                <ArrowRight size={18} />
+                <ArrowRight
+                  size={18}
+                  style={{ transform: lang === "ar" ? "none" : "scaleX(-1)" }}
+                />
               </button>
               <a
                 href="#roadmap"
@@ -120,7 +133,7 @@ export function Hero() {
                   (e.currentTarget as HTMLAnchorElement).style.color = "rgba(255,255,255,0.85)";
                 }}
               >
-                View My Roadmap
+                {t("hero.viewRoadmap")}
               </a>
             </div>
 
@@ -142,20 +155,20 @@ export function Hero() {
             >
               <div className="flex items-center justify-between mb-6">
                 <span className="text-sm" style={{ color: "rgba(255,255,255,0.5)" }}>
-                  Portfolio Overview
+                  {t("hero.portfolioOverview")}
                 </span>
                 <span
                   className="px-2.5 py-1 rounded-full text-xs"
                   style={{ backgroundColor: "rgba(0,212,170,0.15)", color: "#00D4AA", fontWeight: 600 }}
                 >
-                  Live Preview
+                  {t("hero.illustration")}
                 </span>
               </div>
               <div className="space-y-4">
                 {[
                   { label: "MSCI World ETF", value: "+12.4%", color: "#00D4AA" },
-                  { label: "Altersvorsorge", value: "+8.1%", color: "#60A5FA" },
-                  { label: "Emergency Fund", value: "3.2x", color: "#A78BFA" },
+                  { label: t("hero.port2"), value: "+8.1%", color: "#60A5FA" },
+                  { label: t("hero.port3"), value: "3.2x", color: "#A78BFA" },
                 ].map((item) => (
                   <div key={item.label} className="flex items-center justify-between">
                     <span className="text-sm" style={{ color: "rgba(255,255,255,0.65)" }}>
@@ -183,7 +196,7 @@ export function Hero() {
                   ))}
                 </div>
                 <p className="text-xs mt-2" style={{ color: "rgba(255,255,255,0.3)" }}>
-                  12-month simulated growth
+                  {t("hero.chartPeriod")}
                 </p>
               </div>
             </div>
@@ -191,9 +204,9 @@ export function Hero() {
             {/* 3 small trust pills */}
             <div className="grid grid-cols-3 gap-3">
               {[
-                { icon: Shield, label: "Protected", value: "100%" },
-                { icon: TrendingUp, label: "Avg. Return", value: "9.2%" },
-                { icon: Globe, label: "Countries", value: "47" },
+                { icon: Shield, label: t("hero.protected"), value: "100%" },
+                { icon: TrendingUp, label: t("hero.avgReturn"), value: "9.2%" },
+                { icon: Globe, label: t("hero.countries"), value: "47" },
               ].map(({ icon: Icon, label, value }) => (
                 <div
                   key={label}

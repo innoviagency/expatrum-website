@@ -1,12 +1,18 @@
 import { useState } from "react";
-import { Upload, CheckCircle2, Users, TrendingUp, Heart, Award, Shield, Zap, ChevronDown } from "lucide-react";
+import { Mail, Users, TrendingUp, Heart, Award, Shield, Zap, ChevronDown } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
 
+const applicationEmail = "info@expatrum.com";
+const emailCopy = {
+  en: { subject: "Career application — Expatrum", attach: "Attach your CV and any supporting documents in your email app.", submit: "Open application email draft", privacy: "Nothing is sent until you send the email from your mail app." },
+  de: { subject: "Bewerbung — Expatrum", attach: "Fügen Sie Ihren Lebenslauf und weitere Unterlagen in Ihrem E-Mail-Programm an.", submit: "Bewerbungs-E-Mail öffnen", privacy: "Ihre Daten werden erst gesendet, wenn Sie die E-Mail in Ihrem E-Mail-Programm abschicken." },
+  ar: { subject: "طلب توظيف — إكسباتروم", attach: "أرفق سيرتك الذاتية وأي مستندات داعمة في تطبيق البريد الإلكتروني.", submit: "افتح مسودة طلب التوظيف", privacy: "لن تُرسل بياناتك حتى ترسل الرسالة من تطبيق البريد الإلكتروني." },
+};
+
 export default function CareerApplication() {
-  const { t } = useLang();
-  const [currentStep, setCurrentStep] = useState(1);
-  const [isSubmitted, setIsSubmitted] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { t, lang } = useLang();
+  const emailText = emailCopy[lang];
+  const emailHref = `mailto:${applicationEmail}?subject=${encodeURIComponent(emailText.subject)}`;
   const [showFAQ, setShowFAQ] = useState<number | null>(null);
 
   const [formData, setFormData] = useState({
@@ -29,11 +35,6 @@ export default function CareerApplication() {
     linkedin: "",
     portfolio: "",
     other: "",
-
-    // Documents
-    cv: null as File | null,
-    coverLetter: null as File | null,
-    portfolioDoc: null as File | null,
 
     // Motivation & Availability
     motivation: "",
@@ -128,100 +129,19 @@ export default function CareerApplication() {
     });
   };
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>, field: string) => {
-    const file = e.target.files?.[0] || null;
-    setFormData({ ...formData, [field]: file });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const data = new FormData();
-      data.append("_subject", "New Career Application — Expatrum");
-      data.append("fullName", formData.fullName);
-      data.append("email", formData.email);
-      data.append("phone", formData.phone);
-      data.append("country", formData.country);
-      data.append("city", formData.city);
-      data.append("workAuth", formData.workAuth);
-      data.append("position", formData.position);
-      data.append("yearsExperience", formData.yearsExperience);
-      data.append("currentTitle", formData.currentTitle);
-      data.append("currentEmployer", formData.currentEmployer);
-      data.append("expertise", formData.expertise.join(", "));
-      data.append("linkedin", formData.linkedin);
-      data.append("portfolio", formData.portfolio);
-      data.append("other", formData.other);
-      data.append("motivation", formData.motivation);
-      data.append("greatFit", formData.greatFit);
-      data.append("startDate", formData.startDate);
-      data.append("employmentType", formData.employmentType);
-      if (formData.cv) data.append("cv", formData.cv);
-      if (formData.coverLetter) data.append("coverLetter", formData.coverLetter);
-      if (formData.portfolioDoc) data.append("portfolioDoc", formData.portfolioDoc);
-
-      const response = await fetch("https://formspree.io/f/xgordnka", {
-        method: "POST",
-        headers: { "Accept": "application/json" },
-        body: data,
-      });
-
-      if (response.ok) {
-        setIsSubmitting(false);
-        setIsSubmitted(true);
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      } else {
-        const json = await response.json().catch(() => ({}));
-        setIsSubmitting(false);
-        alert((json as any)?.error || t("careerApp.errorSubmit"));
-      }
-    } catch {
-      setIsSubmitting(false);
-      alert(t("careerApp.errorNetwork"));
-    }
+    const body = Object.entries(formData)
+      .filter(([, value]) => typeof value === "string" ? value.trim() : Array.isArray(value) && value.length)
+      .map(([key, value]) => {
+        const label = key === "expertise" ? "careerApp.expertise" : `careerApp.${key}`;
+        const translated = t(label);
+        return `${translated === label ? key.replace(/([A-Z])/g, " $1") : translated}: ${Array.isArray(value) ? value.join(", ") : value}`;
+      })
+      .concat("", emailText.attach)
+      .join("\r\n");
+    window.location.href = `${emailHref}&body=${encodeURIComponent(body)}`;
   };
-
-  if (isSubmitted) {
-    return (
-      <div style={{ backgroundColor: "#F5F8FF", minHeight: "100vh" }}>
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
-          <div
-            className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center"
-            style={{ backgroundColor: "rgba(0,212,170,0.1)" }}
-          >
-            <CheckCircle2 size={40} style={{ color: "#00D4AA" }} />
-          </div>
-          <h1
-            style={{
-              color: "#0B1F3A",
-              fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
-              fontWeight: 800,
-              marginBottom: "1rem",
-            }}
-          >
-            {t("careerApp.successTitle")}
-          </h1>
-          <p style={{ color: "#64748B", fontSize: "1.1rem", marginBottom: "2rem", lineHeight: 1.6 }}>
-            {t("careerApp.successMessage")}
-          </p>
-          <a
-            href="/careers"
-            className="inline-block px-8 py-4 rounded-xl transition-all"
-            style={{
-              backgroundColor: "#00D4AA",
-              color: "#0B1F3A",
-              fontWeight: 700,
-              textDecoration: "none",
-            }}
-          >
-            {t("careerApp.backToCareers")}
-          </a>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div style={{ backgroundColor: "#F5F8FF", minHeight: "100vh" }}>
@@ -654,7 +574,7 @@ export default function CareerApplication() {
               </div>
             </div>
 
-            {/* Section 4: Documents Upload */}
+            {/* Section 4: Documents */}
             <div className="mb-10">
               <h2
                 style={{
@@ -667,48 +587,13 @@ export default function CareerApplication() {
                 {t("careerApp.section4Title")}
               </h2>
               <p style={{ color: "#64748B", fontSize: "0.9rem", marginBottom: "1.5rem" }}>
-                {t("careerApp.section4Subtitle")}
+                {emailText.attach}
               </p>
 
-              <div className="grid gap-4">
-                {["cv", "coverLetter", "portfolioDoc"].map((field, idx) => (
-                  <div key={field}>
-                    <label
-                      htmlFor={field}
-                      className="block mb-2 text-sm"
-                      style={{ color: "#0B1F3A", fontWeight: 500 }}
-                    >
-                      {field === "cv" ? `${t("careerApp.cv")} *` : field === "coverLetter" ? t("careerApp.coverLetter") : t("careerApp.portfolioDoc")}
-                    </label>
-                    <div
-                      className="relative rounded-lg p-6 border-2 border-dashed transition-all cursor-pointer"
-                      style={{
-                        backgroundColor: "#F5F8FF",
-                        borderColor: formData[field as keyof typeof formData] ? "#00D4AA" : "rgba(0,0,0,0.15)",
-                      }}
-                    >
-                      <input
-                        type="file"
-                        id={field}
-                        name={field}
-                        accept=".pdf,.doc,.docx"
-                        required={field === "cv"}
-                        onChange={(e) => handleFileChange(e, field)}
-                        className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
-                      />
-                      <div className="text-center">
-                        <Upload size={32} style={{ color: "#00D4AA", margin: "0 auto 0.5rem" }} />
-                        <p style={{ color: "#0B1F3A", fontWeight: 600, fontSize: "0.9rem" }}>
-                          {formData[field as keyof typeof formData]
-                            ? (formData[field as keyof typeof formData] as File).name
-                            : t("careerApp.uploadFile")}
-                        </p>
-                        <p style={{ color: "#64748B", fontSize: "0.75rem" }}>{t("careerApp.fileInfo")}</p>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <a href={emailHref} className="flex min-h-11 items-center justify-center gap-2 rounded-lg border-2 border-dashed border-slate-300 bg-[#F5F8FF] p-6 text-center text-sm font-semibold text-event-navy underline underline-offset-4 hover:border-teal-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700">
+                <Mail size={21} className="shrink-0 text-teal-800" aria-hidden />
+                <bdi>{applicationEmail}</bdi>
+              </a>
             </div>
 
             {/* Section 5: Motivation & Availability */}
@@ -873,7 +758,7 @@ export default function CareerApplication() {
               >
                 <Shield size={16} style={{ color: "#00D4AA" }} />
                 <p style={{ color: "#0B1F3A", fontSize: "0.8rem" }}>
-                  {t("careerApp.secureInfo")}
+                  {emailText.privacy}
                 </p>
               </div>
             </div>
@@ -882,18 +767,15 @@ export default function CareerApplication() {
             <div className="flex flex-col sm:flex-row gap-4">
               <button
                 type="submit"
-                disabled={isSubmitting}
-                className="flex-1 px-8 py-4 rounded-xl transition-all"
+                className="flex-1 cursor-pointer px-8 py-4 rounded-xl transition-all focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-700"
                 style={{
                   backgroundColor: "#00D4AA",
                   color: "#0B1F3A",
                   fontWeight: 700,
                   fontSize: "1rem",
-                  opacity: isSubmitting ? 0.6 : 1,
-                  cursor: isSubmitting ? "not-allowed" : "pointer",
                 }}
               >
-                {isSubmitting ? t("careerApp.submitting") : t("careerApp.submit")}
+                {emailText.submit}
               </button>
             </div>
           </form>

@@ -1,7 +1,21 @@
-import { Link } from "react-router";
-import { Mail, Phone, MapPin, Linkedin, Twitter, Instagram, Facebook } from "lucide-react";
+import { Link } from "@/lib/site-navigation";
+import { Mail, Phone, MapPin, Linkedin, Instagram, Facebook } from "lucide-react";
 import { useLang } from "../context/LanguageContext";
 import svgPaths from "../../imports/svg-bwyjzvc88u";
+
+function XLogo({ size = 16 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="currentColor"
+    >
+      <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231 5.451-6.231Zm-1.161 17.52h1.833L7.084 4.126H5.117L17.083 19.77Z" />
+    </svg>
+  );
+}
 
 export function Footer() {
   const { t } = useLang();
@@ -37,12 +51,12 @@ export function Footer() {
             <p className="text-sm mb-6" style={{ color: "rgba(255,255,255,0.5)" }}>
               {t("footer.tagline")}
             </p>
-            <div className="flex gap-3">
+            <div className="flex gap-3" dir="ltr">
               {[
-                { icon: Linkedin, href: "#" },
-                { icon: Twitter, href: "#" },
                 { icon: Instagram, href: "https://www.instagram.com/expatrum/" },
                 { icon: Facebook, href: "#" },
+                { icon: XLogo, href: "#" },
+                { icon: Linkedin, href: "#" },
               ].map(({ icon: Icon, href }, i) => (
                 <a
                   key={i}

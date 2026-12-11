@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { TrendingUp, BookOpen, Shield, Clock, Star, ArrowRight, Tag } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@/lib/site-navigation";
 import { useLang } from "../context/LanguageContext";
 
 const FINANCE_IMG = "https://images.unsplash.com/photo-1768055104923-a6f76e7478c7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmaW5hbmNpYWwlMjBwbGFubmluZyUyMGludmVzdG1lbnQlMjBjaGFydHxlbnwxfHx8fDE3NzY2MDM0MTd8MA&ixlib=rb-4.1.0&q=80&w=1080";

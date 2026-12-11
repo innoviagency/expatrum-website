@@ -1,6 +1,8 @@
 import { Calendar, MapPin, Users, Video, Building2, ArrowRight, Clock, Star } from "lucide-react";
-import { Link } from "react-router";
+import { Link } from "@/lib/site-navigation";
 import { useLang } from "../context/LanguageContext";
+import { eventDate, eventPath, eventStarts, eventTitle } from "@/lib/av-depot-event";
+import { workshopCopy } from "@/lib/av-depot-copy";
 
 const EXPAT_IMG = "https://images.unsplash.com/photo-1591115765373-5207764f72e7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxleHBhdCUyMGNvbW11bml0eSUyMGludGVybmF0aW9uYWwlMjBwcm9mZXNzaW9uYWxzJTIwbWVldGluZ3xlbnwxfHx8fDE3NzY2MDM0MTh8MA&ixlib=rb-4.1.0&q=80&w=1080";
 
@@ -14,7 +16,8 @@ const partners = [
 ];
 
 export function Events() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const workshop = workshopCopy[lang];
 
   const upcomingEvents = [
     {
@@ -204,6 +207,17 @@ export function Events() {
       {/* Events Grid */}
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <article className="mb-10 grid items-center gap-5 rounded-2xl border border-teal-200 bg-[#effbf8] p-5 text-event-navy sm:grid-cols-[auto_1fr_auto] sm:p-6">
+            <span className="grid size-12 place-items-center rounded-xl bg-event-navy text-event-mint"><Calendar size={20} aria-hidden /></span>
+            <div>
+              <p className="mb-1 text-sm font-bold text-teal-800">{workshop.featured} · {workshop.free}</p>
+              <h2 className="text-xl font-extrabold"><bdi>{eventTitle}</bdi> · <bdi>Expatrum × HORBACH</bdi></h2>
+              <p className="mt-1 text-sm text-slate-700"><time dateTime={eventStarts}>{eventDate(lang)} · {workshop.time}</time> · {workshop.online}</p>
+            </div>
+            <Link to={eventPath} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-event-navy px-4 py-3 text-center text-sm font-bold text-white hover:bg-[#183857] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal-800">
+              {workshop.eventLink}<ArrowRight size={16} className="rtl:rotate-180" aria-hidden />
+            </Link>
+          </article>
           <div className="flex items-center justify-between mb-10">
             <h2 style={{ color: "#0B1F3A", fontWeight: 800, fontSize: "1.5rem" }}>
               {t("events.upcoming")}

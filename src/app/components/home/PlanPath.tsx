@@ -91,10 +91,11 @@ export function PlanPath() {
             className="hidden lg:block absolute top-12 left-0 right-0 h-0.5"
             style={{
               background: "linear-gradient(90deg, rgba(0,212,170,0) 0%, rgba(0,212,170,0.3) 20%, rgba(0,212,170,0.3) 80%, rgba(0,212,170,0) 100%)",
-              top: "2.75rem",
+              top: "1.75rem",
               boxShadow: "0 0 10px rgba(0,212,170,0.4)",
               animation: "flowLine 3s ease-in-out infinite",
               zIndex: 0,
+              pointerEvents: "none",
             }}
           >
             <style>
@@ -122,7 +123,12 @@ export function PlanPath() {
                   <div className="flex flex-col items-center mb-5">
                     <div
                       className="relative w-14 h-14 rounded-2xl flex items-center justify-center mb-3"
-                      style={{ backgroundColor: step.bg, border: `1px solid ${step.color}30`, zIndex: 2 }}
+                      style={{
+                        background: `linear-gradient(${step.bg}, ${step.bg}), #0B1F3A`,
+                        border: `1px solid ${step.color}30`,
+                        boxShadow: "0 0 0 10px #0B1F3A",
+                        zIndex: 2,
+                      }}
                     >
                       <Icon size={24} style={{ color: step.color }} />
                       <div

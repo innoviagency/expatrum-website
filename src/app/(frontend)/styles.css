@@ -1,0 +1,45 @@
+@import "../../styles/fonts.css";
+@import "../../styles/tailwind.css";
+@import "../../styles/theme.css";
+
+@theme {
+  --color-event-navy: #0b1f3a;
+  --color-event-mint: #00e0b8;
+}
+
+.avd-nav-highlight {
+  background-image:
+    linear-gradient(#102f44, #102f44),
+    linear-gradient(105deg, #00a68d 5%, #b6fff2 27%, #4ccaff 42%, #00d4aa 57%, #00a68d 75%);
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+  background-size: 100% 100%, 240% 100%;
+  background-position: 0 0, 0 0;
+}
+
+.avd-nav-highlight[aria-current="page"] {
+  background-image: linear-gradient(#17485b, #17485b), linear-gradient(105deg, #00d4aa, #b6fff2, #4ccaff, #00d4aa);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .avd-nav-highlight {
+    animation: avd-border-wave 2s ease-in-out 2;
+  }
+
+  .avd-nav-highlight:hover,
+  .avd-nav-highlight:focus-visible {
+    animation: avd-border-wave-interaction 1.4s ease-in-out;
+  }
+
+  html:has(#registration:target, #topics:target, #avd-calculator:target) {
+    scroll-behavior: smooth;
+  }
+}
+
+@keyframes avd-border-wave {
+  50% { background-position: 0 0, 100% 0; }
+}
+
+@keyframes avd-border-wave-interaction {
+  50% { background-position: 0 0, 100% 0; }
+}
