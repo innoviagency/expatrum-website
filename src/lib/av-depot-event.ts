@@ -1,6 +1,6 @@
 export const eventPath = '/events/av-depot-2027'
 export const eventStarts = '2026-12-17T18:00:00+01:00'
-export const eventRegistrationUrl: string | null = null
+export const eventRegistrationUrl: string | null = 'https://forms.gle/ic9PRyyJP7pqC9LD7'
 export const eventTitle = 'AV-Depot 2027'
 export const eventImage = '/assets/berlin-spree.png'
 export const eventUrl = `https://expatrum.com${eventPath}`
