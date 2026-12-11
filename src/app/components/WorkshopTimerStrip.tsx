@@ -22,7 +22,7 @@ export default function WorkshopTimerStrip({ onEventPage }: { onEventPage: boole
 
   return (
     <aside aria-label={eventTitle} dir={isRTL ? 'rtl' : 'ltr'} className="relative z-10 mt-16 border-t border-white/10 bg-[#0d2844] text-white">
-      <div className="mx-auto flex min-h-14 w-full max-w-7xl flex-col items-stretch justify-between gap-x-6 px-5 min-[640px]:flex-row min-[640px]:items-center sm:px-8 lg:px-10">
+      <div className="mx-auto flex min-h-14 w-full max-w-7xl flex-col items-stretch justify-center gap-x-10 px-5 min-[640px]:flex-row min-[640px]:items-center sm:px-8 lg:px-10">
         <div id="workshop-timer-label" className="flex min-h-11 items-center gap-2.5 text-sm font-semibold">
           <Clock3 size={17} className="shrink-0 text-event-mint" aria-hidden />
           <span className="flex flex-wrap items-baseline gap-x-2">
